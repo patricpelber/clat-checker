@@ -1,5 +1,5 @@
 {
- "checks_since_hb": 3,
+ "checks_since_hb": 21,
  "known": {
   "07e161e6120eff27": [
    "",
@@ -126,8 +126,8 @@
    "http://www.nlunagpur.ac.in/"
   ]
  },
- "last_check": "12 Dec 07:02 PM IST",
- "last_heartbeat": 1797081960.2715485,
+ "last_check": "13 Dec 12:43 AM IST",
+ "last_heartbeat": 1797100260.9195538,
  "result_alerted": false,
  "urgent_left": 0,
  "warned_down": false
