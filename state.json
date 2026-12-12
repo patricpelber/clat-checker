@@ -1,0 +1,134 @@
+{
+ "checks_since_hb": 3,
+ "known": {
+  "07e161e6120eff27": [
+   "",
+   "https://rpnlup.ac.in/"
+  ],
+  "15d5f14c0f6bb555": [
+   "",
+   "http://www.nluassam.ac.in/"
+  ],
+  "1d7b1f85702a2856": [
+   "",
+   "https://tnnlu.ac.in/"
+  ],
+  "2c7599c204f71ec3": [
+   "",
+   "http://www.cnlu.ac.in/"
+  ],
+  "2f6cae978892fb2b": [
+   "",
+   "http://www.nuals.ac.in/"
+  ],
+  "3fd82c2bb9b8c224": [
+   "",
+   "https://www.dbranlu.ac.in/"
+  ],
+  "41871ac83a137534": [
+   "Bye-Laws",
+   "https://consortiumofnlus.ac.in/clat-2027/bye_laws.html"
+  ],
+  "4194b1d8f4a49625": [
+   "",
+   "http://www.rmlnlu.ac.in/"
+  ],
+  "41a18d8ca66fb984": [
+   "",
+   "https://www.gnlu.ac.in/"
+  ],
+  "46b426a409c8a93f": [
+   "",
+   "https://www.iiuler.edu.in/"
+  ],
+  "4b2da9b4311d6019": [
+   "",
+   "http://www.nujs.edu/"
+  ],
+  "512e572d711a1dc9": [
+   "Objectives",
+   "https://consortiumofnlus.ac.in/clat-2027/objectives.html"
+  ],
+  "53e8bc34b2ee5f5d": [
+   "",
+   "http://www.hpnlu.ac.in/"
+  ],
+  "605fab897a49cca7": [
+   "Executive Committee",
+   "https://consortiumofnlus.ac.in/clat-2027/executive_committee.html"
+  ],
+  "6d3759d4048a85a1": [
+   "CLAT 2027 Press Release \u2014 Click to read the official press release",
+   "https://consortiumofnlus.ac.in/clat-2027/notifications/Press_Release_CLAT_2027.pdf"
+  ],
+  "70fbd5c08cba09c0": [
+   "",
+   "https://www.mnlua.ac.in/"
+  ],
+  "865640c8fe76ecec": [
+   "",
+   "https://www.nalsar.ac.in/"
+  ],
+  "86dff38f322f4e4c": [
+   "",
+   "https://www.nliu.ac.in/"
+  ],
+  "8b5489d62654bdd8": [
+   "",
+   "https://nlutripura.ac.in/"
+  ],
+  "97c6e208f56fe80f": [
+   "",
+   "https://www.rgnul.ac.in/"
+  ],
+  "9c9cc27d1a26c4b4": [
+   "",
+   "http://www.nusrlranchi.ac.in/"
+  ],
+  "9d50073af0a8a9ab": [
+   "",
+   "https://mnlumumbai.edu.in/"
+  ],
+  "a313ce39997aa18c": [
+   "Governing Body",
+   "https://consortiumofnlus.ac.in/clat-2027/general_body.html"
+  ],
+  "b4b3f29461c90b6c": [
+   "",
+   "https://www.mpdnlu.ac.in/"
+  ],
+  "c7d040ea9bcd822c": [
+   "",
+   "http://www.nlujodhpur.ac.in/"
+  ],
+  "d759ba0b48af4bac": [
+   "",
+   "https://www.nlumeg.ac.in/"
+  ],
+  "e752a10259f554d0": [
+   "",
+   "https://www.nls.ac.in/"
+  ],
+  "e8fe5a7e0416bba5": [
+   "",
+   "https://www.hnlu.ac.in/"
+  ],
+  "ea64c624f8cde13d": [
+   "",
+   "https://dsnlu.ac.in/"
+  ],
+  "f1602ccd57f86722": [
+   "",
+   "http://www.nluo.ac.in/"
+  ],
+  "fb5c3b7b3597c070": [
+   "",
+   "http://www.nlunagpur.ac.in/"
+  ]
+ },
+ "last_check": "12 Dec 07:02 PM IST",
+ "last_heartbeat": 1797081960.2715485,
+ "result_alerted": false,
+ "urgent_left": 0,
+ "warned_down": false
+}
