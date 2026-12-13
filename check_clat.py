@@ -275,7 +275,7 @@ def main():
                tags="rotating_light,loudspeaker")
         notify("Test: still-running message",
                "This is what the regular 'still running' message looks like.",
-               priority=2, tags="white_check_mark")
+               priority=3, tags="white_check_mark")
         return
 
     state = load_state()
@@ -287,6 +287,7 @@ def main():
     warned_down = state.get("warned_down", False)
     checks_since_hb = state.get("checks_since_hb", 0)
     first_run = not known
+    announced = first_run       # first-ever run sends its own "LIVE" message
 
     start = time.time()
     end = start + (60 if MODE == "once" else RUN_FOR)
@@ -302,6 +303,15 @@ def main():
                        f"Back online at {now_ist()}. Checking continues.",
                        priority=3, tags="white_check_mark")
                 warned_down = False
+
+            if not announced:
+                notify("CLAT checker started",
+                       f"Started {now_ist()}. Site reachable, checking every "
+                       f"{CHECK_EVERY // 60} min. "
+                       + ("Result already found earlier." if alerted
+                          else "No result yet."),
+                       priority=3, tags="arrow_forward")
+                announced = True
 
             if first_run:
                 known = {k: list(v) for k, v in links.items()}
@@ -367,7 +377,7 @@ def main():
                    f"All good at {now_ist()}. {checks_since_hb} successful checks "
                    f"since last update, {status}. "
                    + ("Result already found." if alerted else "No result yet."),
-                   priority=2, tags="white_check_mark")
+                   priority=3, tags="white_check_mark")
             last_hb = time.time()
             checks_since_hb = 0
 
