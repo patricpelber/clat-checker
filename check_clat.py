@@ -72,7 +72,8 @@ RUN_FOR = int(os.environ.get("RUN_FOR_MIN", "340")) * 60
 HEARTBEAT = float(os.environ.get("HEARTBEAT_HOURS", "3")) * 3600
 MODE = os.environ.get("MODE", "watch").strip().lower()
 
-URGENT_REPEATS = 5          # loud alerts sent when result found (one per check)
+URGENT_REPEATS = 10         # loud alarms sent when result found
+URGENT_GAP_SEC = 60         # seconds between the loud alarms
 FAILS_BEFORE_WARNING = 5    # consecutive failed checks before "can't reach site"
 
 
@@ -275,7 +276,7 @@ def main():
                tags="rotating_light,loudspeaker")
         notify("Test: still-running message",
                "This is what the regular 'still running' message looks like.",
-               priority=3, tags="white_check_mark")
+               priority=2, tags="white_check_mark", wa=False)
         return
 
     state = load_state()
@@ -310,7 +311,7 @@ def main():
                        f"{CHECK_EVERY // 60} min. "
                        + ("Result already found earlier." if alerted
                           else "No result yet."),
-                       priority=3, tags="arrow_forward")
+                       priority=2, tags="arrow_forward", wa=False)  # silent
                 announced = True
 
             if first_run:
@@ -353,8 +354,7 @@ def main():
                        f"New on the official site: {t or h}\n{h}\n"
                        f"Tap to open. (alert {URGENT_REPEATS - urgent_left + 1}"
                        f"/{URGENT_REPEATS})",
-                       priority=5, tags="rotating_light,tada", click=h,
-                       wa=urgent_left > URGENT_REPEATS - 2)   # 2 WhatsApps
+                       priority=5, tags="rotating_light,tada", click=h)
                 urgent_left -= 1
 
         except Exception as e:      # noqa: BLE001
@@ -377,7 +377,7 @@ def main():
                    f"All good at {now_ist()}. {checks_since_hb} successful checks "
                    f"since last update, {status}. "
                    + ("Result already found." if alerted else "No result yet."),
-                   priority=3, tags="white_check_mark")
+                   priority=2, tags="white_check_mark", wa=False)   # silent
             last_hb = time.time()
             checks_since_hb = 0
 
@@ -386,9 +386,10 @@ def main():
                      checks_since_hb=checks_since_hb, last_check=now_ist())
         save_state(state)
 
-        if time.time() + CHECK_EVERY > end:
+        wait = URGENT_GAP_SEC if urgent_left > 0 else CHECK_EVERY
+        if time.time() + wait > end:
             break
-        time.sleep(CHECK_EVERY)
+        time.sleep(wait)
 
     log("Run finished; the next scheduled run continues the watch.")
 
