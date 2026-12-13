@@ -13,7 +13,11 @@ push notifications to your phone through ntfy (https://ntfy.sh):
 Only uses the Python standard library - nothing to install.
 
 Environment variables:
-  NTFY_TOPIC        (required) your private ntfy topic name
+  NTFY_TOPIC        your private ntfy topic name (phone app alerts)
+  WA_PHONE          your WhatsApp number with country code, e.g. +919876543210
+  WA_APIKEY         your CallMeBot API key (free) - WhatsApp alerts
+  STOAT_TOKEN       your Stoat bot token            - Stoat alerts
+  STOAT_CHANNEL     the Stoat channel ID to post in
   CHECK_EVERY_SEC   seconds between checks          (default 120)
   RUN_FOR_MIN       how long one run loops, minutes  (default 340)
   HEARTBEAT_HOURS   hours between "still running"    (default 3)
@@ -30,12 +34,12 @@ import urllib.error
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from html.parser import HTMLParser
-from urllib.parse import urljoin
+from urllib.parse import urlencode, urljoin
 
 # ---------------------------------------------------------------- settings
 PAGES = [
-    "https://consortiumofnlus.ac.in/",
     "https://consortiumofnlus.ac.in/clat-2027/",
+    "https://consortiumofnlus.ac.in/",
 ]
 SITE = "https://consortiumofnlus.ac.in/"
 
@@ -55,6 +59,14 @@ UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/124.0 Safari/537.36")
 
 TOPIC = os.environ.get("NTFY_TOPIC", "").strip()
+WA_PHONE = os.environ.get("WA_PHONE", "").strip().replace(" ", "")
+WA_APIKEY = os.environ.get("WA_APIKEY", "").strip()
+STOAT_TOKEN = os.environ.get("STOAT_TOKEN", "").strip()
+STOAT_CHANNEL = os.environ.get("STOAT_CHANNEL", "").strip()
+# Stoat (formerly Revolt) is moving its API after the rebrand, so try each.
+STOAT_APIS = [b for b in [os.environ.get("STOAT_API", "").strip().rstrip("/"),
+                          "https://api.stoat.chat", "https://stoat.chat/api",
+                          "https://api.revolt.chat"] if b]
 CHECK_EVERY = int(os.environ.get("CHECK_EVERY_SEC", "120"))
 RUN_FOR = int(os.environ.get("RUN_FOR_MIN", "340")) * 60
 HEARTBEAT = float(os.environ.get("HEARTBEAT_HOURS", "3")) * 3600
@@ -73,7 +85,70 @@ def log(msg):
 
 
 # ---------------------------------------------------------------- notify
-def notify(title, message, priority=3, tags="", click=SITE):
+def whatsapp(text):
+    """Send a WhatsApp message to yourself via CallMeBot (free, personal use)."""
+    if not (WA_PHONE and WA_APIKEY):
+        return False
+    url = ("https://api.callmebot.com/whatsapp.php?"
+           + urlencode({"phone": WA_PHONE, "text": text, "apikey": WA_APIKEY}))
+    for attempt in range(3):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": UA})
+            with urllib.request.urlopen(req, timeout=40) as r:
+                body = r.read().decode("utf-8", "replace")
+            if "error" in body.lower() and "queued" not in body.lower():
+                log(f"whatsapp API said: {body[:200]}")
+            else:
+                log("whatsapp sent")
+                return True
+        except Exception as e:  # noqa: BLE001
+            log(f"whatsapp failed (try {attempt + 1}): {e}")
+        time.sleep(5)
+    return False
+
+
+def stoat(text):
+    """Post a message to your Stoat channel through your own bot."""
+    if not (STOAT_TOKEN and STOAT_CHANNEL):
+        return False
+    data = json.dumps({"content": text[:1900]}).encode("utf-8")
+    for base in STOAT_APIS:
+        req = urllib.request.Request(
+            f"{base}/channels/{STOAT_CHANNEL}/messages", data=data, method="POST",
+            headers={"X-Bot-Token": STOAT_TOKEN, "Content-Type": "application/json",
+                     "User-Agent": UA})
+        for attempt in range(2):
+            try:
+                with urllib.request.urlopen(req, timeout=30) as r:
+                    log(f"stoat sent via {base} ({r.status})")
+                    if STOAT_APIS[0] != base:      # remember the one that works
+                        STOAT_APIS.remove(base)
+                        STOAT_APIS.insert(0, base)
+                    return True
+            except urllib.error.HTTPError as e:
+                body = e.read().decode("utf-8", "replace")[:200]
+                log(f"stoat {base} HTTP {e.code}: {body}")
+                if e.code == 429:
+                    time.sleep(11)
+                    continue
+                break
+            except Exception as e:  # noqa: BLE001
+                log(f"stoat {base} failed: {e}")
+                break
+    return False
+
+
+def notify(title, message, priority=3, tags="", click=SITE, wa=True):
+    """Send to ntfy (phone app), plus WhatsApp and Stoat if set up."""
+    if wa:
+        icon = {5: "\U0001F6A8", 4: "\U0001F514", 3: "\u2139\uFE0F",
+                2: "\u2705"}.get(priority, "")
+        whatsapp(f"{icon} *{title}*\n{message}")
+        stoat(f"{icon} **{title}**\n{message}\n{click}")
+    return ntfy_send(title, message, priority, tags, click)
+
+
+def ntfy_send(title, message, priority=3, tags="", click=SITE):
     """Send a push notification via ntfy. priority 5 = urgent/loud."""
     if not TOPIC:
         log(f"(no NTFY_TOPIC set) would notify: {title} | {message}")
@@ -268,7 +343,8 @@ def main():
                        f"New on the official site: {t or h}\n{h}\n"
                        f"Tap to open. (alert {URGENT_REPEATS - urgent_left + 1}"
                        f"/{URGENT_REPEATS})",
-                       priority=5, tags="rotating_light,tada", click=h)
+                       priority=5, tags="rotating_light,tada", click=h,
+                       wa=urgent_left > URGENT_REPEATS - 2)   # 2 WhatsApps
                 urgent_left -= 1
 
         except Exception as e:      # noqa: BLE001
