@@ -275,7 +275,7 @@ def main():
                tags="rotating_light,loudspeaker")
         notify("Test: still-running message",
                "This is what the regular 'still running' message looks like.",
-               priority=3, tags="white_check_mark")
+               priority=2, tags="white_check_mark")
         return
 
     state = load_state()
@@ -367,7 +367,7 @@ def main():
                    f"All good at {now_ist()}. {checks_since_hb} successful checks "
                    f"since last update, {status}. "
                    + ("Result already found." if alerted else "No result yet."),
-                   priority=3, tags="white_check_mark")
+                   priority=2, tags="white_check_mark")
             last_hb = time.time()
             checks_since_hb = 0
 
