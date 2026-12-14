@@ -43,7 +43,7 @@ jobs:
           MODE: ${{ github.event.inputs.mode || 'watch' }}
           CHECK_EVERY_SEC: "120"   # check every 2 minutes
           RUN_FOR_MIN: "340"
-          HEARTBEAT_HOURS: "7"     # "still running" message every 3 hours
+          HEARTBEAT_HOURS: "1"     # "still running" message every 3 hours
         run: python check_clat.py
 
       - name: Save state
