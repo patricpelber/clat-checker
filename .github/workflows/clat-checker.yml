@@ -21,12 +21,22 @@ concurrency:
 
 permissions:
   contents: write   # to save state.json (what it has already seen) back to the repo
+  actions: write    # to queue the next run itself (relay), so checking never stops
 
 jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 355
     steps:
+      # RELAY: queue the next run right away. It waits (because of "concurrency"
+      # above) and starts the moment this run ends - no gap, even if GitHub's
+      # schedule is late. To stop everything: Actions -> ... -> Disable workflow.
+      - name: Queue the next run
+        if: ${{ github.event.inputs.mode != 'test' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run clat-checker.yml --ref "${{ github.ref_name }}" -f mode=watch -R "${{ github.repository }}" || echo "could not queue next run (schedule will cover it)"
+
       - uses: actions/checkout@v4
 
       - uses: actions/setup-python@v5
