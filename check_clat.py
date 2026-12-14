@@ -20,7 +20,7 @@ Environment variables:
   STOAT_CHANNEL     the Stoat channel ID to post in
   CHECK_EVERY_SEC   seconds between checks          (default 120)
   RUN_FOR_MIN       how long one run loops, minutes  (default 340)
-  HEARTBEAT_HOURS   hours between "still running"    (default 3)
+  HEARTBEAT_HOURS   hours between "still running"    (default 1)
   MODE              "watch" (default), "test" (send a fake loud alert), "once"
 """
 
@@ -69,7 +69,7 @@ STOAT_APIS = [b for b in [os.environ.get("STOAT_API", "").strip().rstrip("/"),
                           "https://api.revolt.chat"] if b]
 CHECK_EVERY = int(os.environ.get("CHECK_EVERY_SEC", "120"))
 RUN_FOR = int(os.environ.get("RUN_FOR_MIN", "340")) * 60
-HEARTBEAT = float(os.environ.get("HEARTBEAT_HOURS", "3")) * 3600
+HEARTBEAT = float(os.environ.get("HEARTBEAT_HOURS", "1")) * 3600
 MODE = os.environ.get("MODE", "watch").strip().lower()
 
 URGENT_REPEATS = 10         # loud alarms sent when result found
@@ -276,7 +276,7 @@ def main():
                tags="rotating_light,loudspeaker")
         notify("Test: still-running message",
                "This is what the regular 'still running' message looks like.",
-               priority=2, tags="white_check_mark", wa=False)
+               priority=4, tags="white_check_mark")
         return
 
     state = load_state()
@@ -311,7 +311,7 @@ def main():
                        f"{CHECK_EVERY // 60} min. "
                        + ("Result already found earlier." if alerted
                           else "No result yet."),
-                       priority=2, tags="arrow_forward", wa=False)  # silent
+                       priority=4, tags="arrow_forward")  # high, with sound
                 announced = True
 
             if first_run:
@@ -323,7 +323,7 @@ def main():
                        + (f"Result-like links already there (ignored): "
                           f"{'; '.join(result_like[:5])}" if result_like
                           else "No result link on the site yet."),
-                       priority=3, tags="rocket")
+                       priority=4, tags="rocket")
                 first_run = False
                 last_hb = time.time()
                 checks_since_hb = 0
@@ -377,7 +377,7 @@ def main():
                    f"All good at {now_ist()}. {checks_since_hb} successful checks "
                    f"since last update, {status}. "
                    + ("Result already found." if alerted else "No result yet."),
-                   priority=2, tags="white_check_mark", wa=False)   # silent
+                   priority=4, tags="white_check_mark")   # high, with sound
             last_hb = time.time()
             checks_since_hb = 0
 
